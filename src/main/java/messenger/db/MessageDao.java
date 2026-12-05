@@ -7,10 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Timestamp;
 import java.sql.Types;
-import java.time.LocalDateTime;
+import java.sql.CallableStatement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -76,26 +74,17 @@ public class MessageDao extends BaseDao<Message> {
 
     private Message save(int senderId, Integer roomId, Integer receiverId, String text)
             throws SQLException {
-        String sql = "INSERT INTO messages (sender_id, room_id, receiver_id, text, sent_at) "
-                + "VALUES (?, ?, ?, ?, ?)";
-        int newId;
-
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, senderId);
-            setNullableInt(ps, 2, roomId);
-            setNullableInt(ps, 3, receiverId);
-            ps.setString(4, text);
-            ps.setTimestamp(5, Timestamp.valueOf(LocalDateTime.now()));
-            ps.executeUpdate();
-
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                keys.next();
-                newId = keys.getInt(1);
+             CallableStatement cs = conn.prepareCall("{CALL insert_message(?, ?, ?, ?)}")) {
+            cs.setInt(1, senderId);
+            setNullableInt(cs, 2, roomId);
+            setNullableInt(cs, 3, receiverId);
+            cs.setString(4, text);
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return mapRow(rs);
             }
         }
-        // read it back so the result is exactly as stored, including senderName
-        return findById(newId);
     }
 
     private void setNullableInt(PreparedStatement ps, int index, Integer value) throws SQLException {

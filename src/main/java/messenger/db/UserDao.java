@@ -1,5 +1,7 @@
 package messenger.db;
 
+import messenger.db.BaseDao;
+import messenger.db.Database;
 import messenger.exception.UsernameTakenException;
 import messenger.exception.InvalidUsernameException;
 import messenger.exception.InvalidPasswordException;
@@ -10,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.CallableStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
@@ -19,31 +22,22 @@ public class UserDao extends BaseDao<User> {
         super(db);
     }
 
-    //TODO: instead of writing out the queries inside strings,
-    // make procedures in MySQL and call them directly
     public User register(String username, String password)
-            throws SQLException, UsernameTakenException, InvalidUsernameException, InvalidPasswordException {
+            throws SQLException, UsernameTakenException {
         if (!User.UsernameIsValid(username))
             throw new InvalidUsernameException("Username too short!");
         if (!User.PasswordIsValid(password))
             throw new InvalidPasswordException("Password too short!");
 
-        String sql = "INSERT INTO users (username, password, created_at) VALUES (?, ?, ?)";
-        LocalDateTime createdAt = LocalDateTime.now();
-
         try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, username);
-            ps.setString(2, password);
-            ps.setTimestamp(3, Timestamp.valueOf(createdAt));
-            ps.executeUpdate();
-
-            try (ResultSet keys = ps.getGeneratedKeys()) {
-                keys.next();
-                return new User(keys.getInt(1), username, password, createdAt);
+             CallableStatement cs = conn.prepareCall("{CALL insert_user(?, ?)}")) {
+            cs.setString(1, username);
+            cs.setString(2, password);
+            try (ResultSet rs = cs.executeQuery()) {
+                rs.next();
+                return mapRow(rs);
             }
         } catch (SQLIntegrityConstraintViolationException e) {
-            // TODO: check e if it's because of a duplicate username
             throw new UsernameTakenException(username);
         }
     }

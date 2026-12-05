@@ -26,7 +26,7 @@ public class ClientHandler implements Runnable, Recipient {
     private static final String DEFAULT_ROOM = "general";
     private static final int HISTORY_LIMIT = 20;
     private static final int MAX_MESSAGE_LENGTH = 500;
-    private static final Pattern USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9_]{3,30}");
+
     private static final Pattern ROOM_PATTERN = Pattern.compile("[a-z0-9-]{2,30}");
 
     private final Socket socket;
@@ -130,16 +130,16 @@ public class ClientHandler implements Runnable, Recipient {
         }
         String username = c.getArg(0);
         String password = c.getArg(1);
-        if (!USERNAME_PATTERN.matcher(username).matches()) {
+        if (!User.UsernameIsValid(username)) {
             send("ERROR Username must be 3-30 letters, digits or _");
             return;
         }
-        if (password.length() < 4) {
+        if (!User.PasswordIsValid(password)) {
             send("ERROR Password must be at least 4 characters");
             return;
         }
         try {
-            // should we make them log in or should this do so instantly?
+            // should we make the user log in or should it do so instantly?
             users.register(username, password);
             send("OK Registered. Please log in.");
         } catch (UsernameTakenException e) {

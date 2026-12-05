@@ -8,6 +8,8 @@ import messenger.db.UserDao;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class ChatServer {
     private final int port;
@@ -43,13 +45,22 @@ public class ChatServer {
         }
     }
 
-    public static void main(String[] args) throws IOException {
-        // is the socket fine?
-        // TODO: also wtf System.getenv() replace that
-        Database db = new Database(
-                "jdbc:mysql://localhost:3306/messenger",
-                System.getenv().getOrDefault("DB_USER", "root"),
-                System.getenv().getOrDefault("DB_PASSWORD", ""));
+    static void main(String[] args) throws IOException {
+        String user = readFile("db_user.txt");
+        String password = readFile("db_password.txt");
+
+        Database db = new Database("jdbc:mysql://localhost:3306/messenger", user, password);
         new ChatServer(5000, db).start();
+    }
+
+    private static String readFile(String fileName) {
+        try {
+            return Files.readString(Path.of(fileName)).strip();
+        } catch (IOException e) {
+            System.out.println("Cannot read " + fileName + ". Create it in "
+                    + Path.of("").toAbsolutePath() + " with the value on the first line.");
+            System.exit(1);
+            return null; // never reached, but the compiler needs a return
+        }
     }
 }
