@@ -14,17 +14,15 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
-public class UserDao {
-    private Database db;
-
+public class UserDao extends BaseDao<User> {
     public UserDao(Database db) {
-        this.db = db;
+        super(db);
     }
 
     //TODO: instead of writing out the queries inside strings,
     // make procedures in MySQL and call them directly
     public User register(String username, String password)
-            throws SQLException, UsernameTakenException, InvalidPasswordException {
+            throws SQLException, UsernameTakenException, InvalidUsernameException, InvalidPasswordException {
         if (!User.UsernameIsValid(username))
             throw new InvalidUsernameException("Username too short!");
         if (!User.PasswordIsValid(password))
@@ -79,13 +77,13 @@ public class UserDao {
 
     public User checkLogin(String username, String password) throws SQLException {
         User user = findByUsername(username);
-        if (user != null && user.getPassword().equals(password)) {
+        if (user != null && user.getPassword().equals(password))
             return user;
-        }
+
         return null;
     }
 
-    private User mapRow(ResultSet rs) throws SQLException {
+    protected User mapRow(ResultSet rs) throws SQLException {
         return new User(
                 rs.getInt("id"),
                 rs.getString("username"),

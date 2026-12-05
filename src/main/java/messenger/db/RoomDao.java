@@ -1,6 +1,7 @@
 package messenger.db;
 
 import messenger.model.Room;
+import messenger.model.User;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,11 +14,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RoomDao {
-    private Database db;
-
+public class RoomDao extends BaseDao<Room> {
     public RoomDao(Database db) {
-        this.db = db;
+        super(db);
     }
 
     public Room findByName(String name) throws SQLException {
@@ -84,7 +83,7 @@ public class RoomDao {
         return rooms;
     }
 
-    private Room mapRow(ResultSet rs) throws SQLException {
+    protected Room mapRow(ResultSet rs) throws SQLException {
         return new Room(
                 rs.getInt("id"),
                 rs.getString("name"),

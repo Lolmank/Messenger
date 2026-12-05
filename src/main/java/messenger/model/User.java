@@ -14,16 +14,14 @@ public class User {
     public static final int MinPasswordLength = 8;
 
     // these functions will probably grow with more checks
-    public static boolean UsernameIsValid(String username)
-        throws InvalidUsernameException {
+    public static boolean UsernameIsValid(String username) {
         if (username == null || username.length() < User.MinUsernameLength)
             return false;
 
         return true;
     }
 
-    public static boolean PasswordIsValid(String password)
-        throws InvalidPasswordException {
+    public static boolean PasswordIsValid(String password) {
         if (password == null || password.length() < MinPasswordLength)
             return false;
 
@@ -31,7 +29,7 @@ public class User {
     }
 
     public User(int id, String username, String password, LocalDateTime createdAt)
-            throws InvalidPasswordException {
+            throws InvalidUsernameException, InvalidPasswordException {
         if (!UsernameIsValid(username))
             throw new InvalidUsernameException("Username too short!");
         if (!PasswordIsValid(password))

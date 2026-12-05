@@ -1,6 +1,7 @@
 package messenger.db;
 
 import messenger.model.Message;
+import messenger.model.Room;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,17 +15,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// TODO: take a look at this class. it's 12 AM i'm not doing it now
-
-public class MessageDao {
+public class MessageDao extends BaseDao<Message> {
     private static final String SELECT_WITH_SENDER =
             "SELECT m.id, m.sender_id, u.username, m.room_id, m.receiver_id, m.text, m.sent_at "
                     + "FROM messages m JOIN users u ON u.id = m.sender_id ";
 
-    private Database db;
-
     public MessageDao(Database db) {
-        this.db = db;
+        super(db);
     }
 
     public Message saveRoomMessage(int senderId, int roomId, String text) throws SQLException {
@@ -108,7 +105,7 @@ public class MessageDao {
             ps.setInt(index, value);
     }
 
-    private Message mapRow(ResultSet rs) throws SQLException {
+    protected Message mapRow(ResultSet rs) throws SQLException {
         return new Message(
                 rs.getInt("id"),
                 rs.getInt("sender_id"),
