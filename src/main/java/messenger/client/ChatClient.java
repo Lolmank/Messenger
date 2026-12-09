@@ -1,18 +1,14 @@
 package messenger.client;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
+import java.io.*;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+
 
 public class ChatClient {
     private static final String HOST = "localhost";
     private static final int PORT = 5000;
-
-    public static void main(String[] args) {
+    static void main() {
         Socket socket;
         BufferedReader in;
         PrintWriter out;
