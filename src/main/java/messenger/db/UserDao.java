@@ -38,7 +38,7 @@ public class UserDao extends BaseDao<User> {
                 return mapRow(rs);
             }
         } catch (SQLIntegrityConstraintViolationException e) {
-            if (e.getMessage().equals("Duplicate entry '" + username +  " for key 'users.uq_users_username'"))
+            if (e.getMessage().equals("Duplicate entry '" + username +  "' for key 'users.uq_users_username'"))
                 throw new UsernameTakenException(username);
 
             throw e;
