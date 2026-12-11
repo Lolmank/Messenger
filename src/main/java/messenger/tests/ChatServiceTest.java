@@ -58,7 +58,7 @@ class ChatServiceTest {
 
         // the first one stays registered, the second never replaced it
         assertTrue(chat.sendPrivate("luka", "hi"));
-        assertEquals(List.of("Private message: hi"), first.lines);
+        assertEquals(List.of("hi"), first.lines);
         assertTrue(second.lines.isEmpty());
     }
 
@@ -113,11 +113,11 @@ class ChatServiceTest {
         FakeRecipient luka = new FakeRecipient("luka", "general");
         chat.addOnline(luka);
         assertTrue(chat.sendPrivate("luka", "hi"));
-        assertEquals(List.of("Private message: hi"), luka.lines);
+        assertEquals(List.of("hi"), luka.lines);
 
         chat.removeOnline("luka");
         assertFalse(chat.sendPrivate("luka", "again"));
-        assertEquals(List.of("Private message: hi"), luka.lines);
+        assertEquals(List.of("hi"), luka.lines);
     }
 
     @Test

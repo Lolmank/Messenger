@@ -37,7 +37,7 @@ public class ChatService {
             return false;
 
         // StringBuilder is just bloat here
-        r.send("Private message: " + line);
+        r.send(line);
         return true;
     }
 
