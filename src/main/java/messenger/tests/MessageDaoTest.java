@@ -1,4 +1,4 @@
-package messenger.server;
+package messenger.tests;
 
 import messenger.db.Database;
 import messenger.db.MessageDao;

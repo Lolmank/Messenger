@@ -1,5 +1,7 @@
-package messenger.server;
+package messenger.tests;
 
+import messenger.server.ChatService;
+import messenger.server.Recipient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

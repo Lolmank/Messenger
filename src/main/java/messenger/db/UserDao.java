@@ -7,6 +7,7 @@ import messenger.exception.InvalidUsernameException;
 import messenger.exception.InvalidPasswordException;
 import messenger.model.User;
 
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -16,6 +17,7 @@ import java.sql.CallableStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import messenger.SHA;
 
 public class UserDao extends BaseDao<User> {
     public UserDao(Database db) {
@@ -74,9 +76,8 @@ public class UserDao extends BaseDao<User> {
 
     public User checkLogin(String username, String password) throws SQLException {
         User user = findByUsername(username);
-        if (user != null && user.getPassword().equals(password))
+        if (user != null && user.getPassword().equals(SHA.sha256(password)))
             return user;
-
         return null;
     }
 

@@ -1,4 +1,4 @@
-package messenger.server;
+package messenger.tests;
 
 import messenger.db.Database;
 import messenger.db.UserDao;
@@ -6,6 +6,7 @@ import messenger.exception.UsernameTakenException;
 import messenger.model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import messenger.SHA;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -29,7 +30,7 @@ class UserDaoTest {
 
         assertTrue(user.getId() > 0);
         assertEquals("luka", user.getUsername());
-        assertEquals("1234", user.getPassword());
+        assertEquals(SHA.sha256("1234"), user.getPassword());
         assertNotNull(user.getCreatedAt());
 
         // it really was stored

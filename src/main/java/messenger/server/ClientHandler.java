@@ -71,7 +71,7 @@ public class ClientHandler implements Runnable, Recipient {
                 } catch (InvalidCommandException e) {
                     send("ERROR " + e.getMessage());
                 } catch (SQLException e) {
-                    send("ERROR Database error");
+                    send("ERROR Database error: ");
                 }
             }
         } catch (IOException e) {

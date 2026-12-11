@@ -1,6 +1,8 @@
-package messenger.server;
+package messenger.tests;
 
 import messenger.exception.InvalidCommandException;
+import messenger.server.Command;
+import messenger.server.CommandParser;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
